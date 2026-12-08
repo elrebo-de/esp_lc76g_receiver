@@ -1,0 +1,13 @@
+version: "1.0.0"
+license: "Apache-2.0"
+description: "LC76G GNSS Receiver component for ESP-IDF version 5.5+ using a C++ class"
+url: "https://www.elrebo.de/index.php/2026/12/08/esp_lc76g_receiver/"
+issues: "https://github.com/elrebo-de/esp_lc76g_receiver/issues"
+repository: "https://github.com/elrebo-de/esp_lc76g_receiver.git"
+maintainers:
+  - Christoph Oberle <christoph.oberle@elrebo.de>
+files:
+  use_gitignore: true
+dependencies:
+  idf: ">=5.5.0"
+  elrebo-de/generic_uart: ~1.3.0
