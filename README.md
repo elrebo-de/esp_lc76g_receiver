@@ -36,8 +36,7 @@ The data is written to the log with LOG_LEVEL DEBUG. The getter methods to retri
 * `std::string getLongitudeDegMinSec()` to get the longitude in degrees, minutes and seconds
 * `std::string getTime()` to get the time (UTC)
 * `std::string getDate()` to get the date (UTC)
-* `int nrOfSats()` to get the number of satellites used in the fix
-
+* `int getNrOfSats()` to get the number of satellites used in the fix
 ```
 /*
  * Example program to use lc76g_receiver functionality with elrebo-de/esp_lc76g_receiver
@@ -58,23 +57,33 @@ extern "C" void app_main(void)
     // short delay to reconnect logging
     vTaskDelay(pdMS_TO_TICKS(500)); // delay 0.5 seconds
 
-    esp_log_level_set("Lc76gReceiver", ESP_LOG_DEBUG);
+    // enable the next statement to see DEBUG messages from class Lc76gReceiver in the LOG
+    //esp_log_level_set("Lc76gReceiver", ESP_LOG_DEBUG);
 
     ESP_LOGI(tag, "Example Program");
 
-    /* Initialize Lc76gReceiver class */
-    ESP_LOGI(tag, "Lc76gReceiver");
-    // get pointer to Lc76gReceiver class instance
     Lc76gReceiver* lc76gReceiver = &Lc76gReceiver::getInstance();
 
-    // initialize Lc76gReceiver
+    ESP_LOGI(tag, "Initialize Lc76gReceiver");
     lc76gReceiver->setUartNum(UART_NUM_2);
     lc76gReceiver->setUartBufferSize(2048);
     lc76gReceiver->setUartTxPin(32);
     lc76gReceiver->setUartRxPin(33);
     lc76gReceiver->setGnssDataRefreshRate(200);
+    lc76gReceiver->initialize();
 
-    lc76gReceiver->initialize(); // creates an instance of GenericUart class for the GNSS receiver and configures the receiver
+    while(true) {
+        ESP_LOGI(tag, "------------------- ----------------");
+        ESP_LOGI(tag, "Validity:           %s", lc76gReceiver->getValidity().c_str());
+        ESP_LOGI(tag, "Date:               %s", lc76gReceiver->getDate().c_str());
+        ESP_LOGI(tag, "Time:               %s", lc76gReceiver->getTime().c_str());
+        ESP_LOGI(tag, "LatitudeDegMinSec:  %s", lc76gReceiver->getLatitudeDegMinSec().c_str());
+        ESP_LOGI(tag, "LongitudeDegMinSec: %s", lc76gReceiver->getLongitudeDegMinSec().c_str());
+        ESP_LOGI(tag, "Altitude:           %d", lc76gReceiver->getAltitude());
+        ESP_LOGI(tag, "Speed:              %d", lc76gReceiver->getSpeed());
+
+        vTaskDelay(pdMS_TO_TICKS(10000)); // delay 10 seconds
+    }
 }
 ```
 
@@ -135,7 +144,7 @@ class Lc76gReceiver
         std::string getLongitudeDegMinSec();
         std::string getTime();
         std::string getDate();
-        int nrOfSats();
+        int getNrOfSats();
 
     private:
         Lc76gReceiver(); // Constructor
