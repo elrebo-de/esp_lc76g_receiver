@@ -6,7 +6,7 @@ The component is implemented as C++ class `Lc76gReceiver`.
 
 This component can be used to configure the LC76G and to retrieve position data from the device.
 
-The component uses an internal task to refresh the internal data every 300, 200, 500 or 1000 ms. The rate can be set with method `setGnssDataRefreshRate()` before initialization.
+The component uses an internal task to refresh the internal data every 100, 200, 500 or 1000 ms. The rate can be set with method `setGnssDataRefreshRate()` before initialization.
 
 The LC76G is connected via a UART.
 These parameters must be specified before initialization:
@@ -23,7 +23,9 @@ You need to include `lc76g_receiver.hpp` and initialize the class `Lc76gReceiver
 
 This example program shows how to connect to a LC76G GNSS receiver and receive positioning data with 5 Hz refresh frequency (200 ms refresh rate).
 
-The data is written to the log with LOG_LEVEL DEBUG. The getter methods to retrieve the data are not used in this programm:
+The internal data is refreshed from the LC76G every 200 ms.
+The program writes the data to the log every 10 seconds by calling the getter methods:
+
 * `int getAngle()` to get the direction of movement
 * `int getSpeed()` to get the speed over ground in km/h
 * `int getAltitude()` to get the altitude above sea level
@@ -37,12 +39,14 @@ The data is written to the log with LOG_LEVEL DEBUG. The getter methods to retri
 * `std::string getTime()` to get the time (UTC)
 * `std::string getDate()` to get the date (UTC)
 * `int getNrOfSats()` to get the number of satellites used in the fix
+
+The internal processing of class Lc76gReceiver can be seen on the DEBUG log (if enabled).
+
 ```
 /*
  * Example program to use lc76g_receiver functionality with elrebo-de/esp_lc76g_receiver
  */
 
-//#include <string>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_log.h"
@@ -62,25 +66,32 @@ extern "C" void app_main(void)
 
     ESP_LOGI(tag, "Example Program");
 
+    // start display to initialize bsp
+    // to be sure that Grove port A has power
+    bsp_display_start();
+
+    // get a pointer to the Lc76gReceiver instance
     Lc76gReceiver* lc76gReceiver = &Lc76gReceiver::getInstance();
 
     ESP_LOGI(tag, "Initialize Lc76gReceiver");
-    lc76gReceiver->setUartNum(UART_NUM_2);
-    lc76gReceiver->setUartBufferSize(2048);
-    lc76gReceiver->setUartTxPin(32);
-    lc76gReceiver->setUartRxPin(33);
-    lc76gReceiver->setGnssDataRefreshRate(200);
-    lc76gReceiver->initialize();
+    lc76gReceiver->setUartNum(UART_NUM_2); // use UART_NUM_2
+    lc76gReceiver->setUartBufferSize(2048); // buffer size 2048
+    lc76gReceiver->setUartTxPin(32); // GPIO pin to transmit data
+    lc76gReceiver->setUartRxPin(33); // GPIO pin to receive data
+    lc76gReceiver->setGnssDataRefreshRate(200); // refresh data with 5 Hz (every 200ms)
+    lc76gReceiver->initialize(); // initialize LC76G
 
+    // lookup LC76gReceiver data every 10 seconds
     while(true) {
-        ESP_LOGI(tag, "------------------- ----------------");
-        ESP_LOGI(tag, "Validity:           %s", lc76gReceiver->getValidity().c_str());
-        ESP_LOGI(tag, "Date:               %s", lc76gReceiver->getDate().c_str());
-        ESP_LOGI(tag, "Time:               %s", lc76gReceiver->getTime().c_str());
-        ESP_LOGI(tag, "LatitudeDegMinSec:  %s", lc76gReceiver->getLatitudeDegMinSec().c_str());
-        ESP_LOGI(tag, "LongitudeDegMinSec: %s", lc76gReceiver->getLongitudeDegMinSec().c_str());
-        ESP_LOGI(tag, "Altitude:           %d", lc76gReceiver->getAltitude());
-        ESP_LOGI(tag, "Speed:              %d", lc76gReceiver->getSpeed());
+        ESP_LOGI(tag, "-------------------- ----------------");
+        ESP_LOGI(tag, "Validity:            %s", lc76gReceiver->getValidity().c_str());
+        ESP_LOGI(tag, "Date:                %s", lc76gReceiver->getDate().c_str());
+        ESP_LOGI(tag, "Time:                %s", lc76gReceiver->getTime().c_str());
+        ESP_LOGI(tag, "LatitudeDegMinSec:   %s", lc76gReceiver->getLatitudeDegMinSec().c_str());
+        ESP_LOGI(tag, "LongitudeDegMinSec:  %s", lc76gReceiver->getLongitudeDegMinSec().c_str());
+        ESP_LOGI(tag, "Altitude:            %d", lc76gReceiver->getAltitude());
+        ESP_LOGI(tag, "Speed:               %d", lc76gReceiver->getSpeed());
+        ESP_LOGI(tag, "DirectionOfMovement: %d", lc76gReceiver->getAngle());
 
         vTaskDelay(pdMS_TO_TICKS(10000)); // delay 10 seconds
     }
@@ -98,6 +109,11 @@ With this call you get a pointer to the Singleton instance:
 ```C++
     Lc76gReceiver* lc76gReceiver = &Lc76gReceiver::getInstance();
 ```
+
+With method `getValidity()` the validity of the positioning data can be determined:
+* `V` = Data invalid / warning
+* `A` = Data valid
+* `D` = Differential fix
 
 ```C++
 /* class Lc76gReceiver

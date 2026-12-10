@@ -235,50 +235,45 @@ void Lc76gReceiver::refreshData(std::string data) {
         std::string date(seglist[9]);
         //std::string variation(seglist[10].append(",").append(seglist[11]));
 
-        if(validity_ == std::string("A")) {
-            // verwende latitude im label widget breite (latitude)
-            // format is: ddmm.ffffff,{N|S}
-            if(latitude.length() >= 13) {
-                latitudeDegMin_ = latitude.substr(0,2).append("°").append(latitude.substr(2,9)).append("'").append(latitude.substr(12,1));
-                float floatDeg = std::stof(latitude.substr(0,2)) + std::stof(latitude.substr(2,9)) / 60;
-                char deg[20];
-                sprintf(deg, "%011.8f", floatDeg);
-                if(0 == latitude.substr(12,1).compare("S")) strcpy(deg, std::string("-").append(deg).c_str());
-                latitudeDeg_ = std::string(deg);
-                float sec = std::stof(latitude.substr(4,7)) * 60;
-                char degMinSec[20];
-                sprintf(degMinSec, "%s°%s'%7.4f\"%s", latitude.substr(0,2).c_str(), latitude.substr(2,2).c_str(), sec, latitude.substr(12,1).c_str());
-                latitudeDegMinSec_ = std::string(degMinSec);
-                //ESP_LOGD(tag.c_str(), "Deg: %s, Min: %s, Sec: %7.4f, LatitudeDegMinSec: %s, LatitudeDegMin: %s, LatitudeDeg: %s", latitude.substr(0,2).c_str(), latitude.substr(2,2).c_str(), sec, gnssData.latitudeDegMinSec.c_str(), gnssData.latitudeDegMin.c_str(), gnssData.latitudeDeg.c_str());
-            }
-            // verwende longitude im label widget laenge (longitude)
-            // format is: dddmm.ffffff,{W|E}
-            if(longitude.length() >= 14) {
-                longitudeDegMin_ = longitude.substr(0,3).append("°").append(longitude.substr(3,9)).append("'").append(longitude.substr(13,1));
-                float floatDeg = std::stof(longitude.substr(0,3)) + std::stof(longitude.substr(3,9)) / 60;
-                char deg[20];
-                sprintf(deg, "%012.8f", floatDeg);
-                if(0 == longitude.substr(13,1).compare("W")) strcpy(deg, std::string("-").append(deg).c_str());
-                longitudeDeg_ = std::string(deg);
-                float sec = std::stof(longitude.substr(5,7)) * 60;
-                char degMinSec[20];
-                sprintf(degMinSec,"%s°%s'%7.4f\"%s", longitude.substr(0,3).c_str(), longitude.substr(3,2).c_str(), sec, longitude.substr(13,1).c_str());
-                longitudeDegMinSec_ = std::string(degMinSec);
-                //ESP_LOGD(tag.c_str(), "Deg: %s, Min: %s, Sec: %7.4f, LongitudeDegMinSec: %s, LongitudeDegMin: %s, LongitudeDeg: %s", longitude.substr(0,3).c_str(), longitude.substr(3,2).c_str(), sec, gnssData.longitudeDegMinSec.c_str(), gnssData.longitudeDegMin.c_str(), gnssData.longitudeDeg.c_str());
-            }
-            // verwende time im label widget uhrzeit (time)
-            if(time.length() >= 6) {
-                time_ = time.substr(0,2).append(":").append(time.substr(2,2)).append(":").append(time.substr(4,2));
-            }
-            // verwende date im label widget datum (date)
-            if(date.length() >= 6) {
-                date_ = date.substr(0,2).append(".").append(date.substr(2,2)).append(".").append(date.substr(4,2));
-            }
-            ESP_LOGD(tag_.c_str(), "GNRMC: latDegMinSec: %s, latDeg: %s, lonDegMinSec: %s, lonDeg: %s, date: %s, time: %s", latitudeDegMinSec_.c_str(), latitudeDeg_.c_str(), longitudeDegMinSec_.c_str(), longitudeDeg_.c_str(), date_.c_str(), time_.c_str());
+        // format is: ddmm.ffffff,{N|S}
+        if(latitude.length() >= 13) {
+            latitudeDegMin_ = latitude.substr(0,2).append("°").append(latitude.substr(2,9)).append("'").append(latitude.substr(12,1));
+            float floatDeg = std::stof(latitude.substr(0,2)) + std::stof(latitude.substr(2,9)) / 60;
+            char deg[20];
+            sprintf(deg, "%011.8f", floatDeg);
+            if(0 == latitude.substr(12,1).compare("S")) strcpy(deg, std::string("-").append(deg).c_str());
+            latitudeDeg_ = std::string(deg);
+            float sec = std::stof(latitude.substr(4,7)) * 60;
+            char degMinSec[20];
+            sprintf(degMinSec, "%s°%s'%7.4f\"%s", latitude.substr(0,2).c_str(), latitude.substr(2,2).c_str(), sec, latitude.substr(12,1).c_str());
+            latitudeDegMinSec_ = std::string(degMinSec);
+            //ESP_LOGD(tag.c_str(), "Deg: %s, Min: %s, Sec: %7.4f, LatitudeDegMinSec: %s, LatitudeDegMin: %s, LatitudeDeg: %s", latitude.substr(0,2).c_str(), latitude.substr(2,2).c_str(), sec, gnssData.latitudeDegMinSec.c_str(), gnssData.latitudeDegMin.c_str(), gnssData.latitudeDeg.c_str());
         }
-        else {
-            ESP_LOGD(tag_.c_str(),"$GNRMC not valid!");
+
+        // format is: dddmm.ffffff,{W|E}
+        if(longitude.length() >= 14) {
+            longitudeDegMin_ = longitude.substr(0,3).append("°").append(longitude.substr(3,9)).append("'").append(longitude.substr(13,1));
+            float floatDeg = std::stof(longitude.substr(0,3)) + std::stof(longitude.substr(3,9)) / 60;
+            char deg[20];
+            sprintf(deg, "%012.8f", floatDeg);
+            if(0 == longitude.substr(13,1).compare("W")) strcpy(deg, std::string("-").append(deg).c_str());
+            longitudeDeg_ = std::string(deg);
+            float sec = std::stof(longitude.substr(5,7)) * 60;
+            char degMinSec[20];
+            sprintf(degMinSec,"%s°%s'%7.4f\"%s", longitude.substr(0,3).c_str(), longitude.substr(3,2).c_str(), sec, longitude.substr(13,1).c_str());
+            longitudeDegMinSec_ = std::string(degMinSec);
+            //ESP_LOGD(tag.c_str(), "Deg: %s, Min: %s, Sec: %7.4f, LongitudeDegMinSec: %s, LongitudeDegMin: %s, LongitudeDeg: %s", longitude.substr(0,3).c_str(), longitude.substr(3,2).c_str(), sec, gnssData.longitudeDegMinSec.c_str(), gnssData.longitudeDegMin.c_str(), gnssData.longitudeDeg.c_str());
         }
+
+        if(time.length() >= 6) {
+            time_ = time.substr(0,2).append(":").append(time.substr(2,2)).append(":").append(time.substr(4,2));
+        }
+
+        if(date.length() >= 6) {
+            date_ = date.substr(0,2).append(".").append(date.substr(2,2)).append(".").append(date.substr(4,2));
+        }
+
+        ESP_LOGD(tag_.c_str(), "GNRMC: latDegMinSec: %s, latDeg: %s, lonDegMinSec: %s, lonDeg: %s, date: %s, time: %s", latitudeDegMinSec_.c_str(), latitudeDeg_.c_str(), longitudeDegMinSec_.c_str(), longitudeDeg_.c_str(), date_.c_str(), time_.c_str());
     }
     else if(data.substr(0, 6) == "$GNVTG") {
         //allMessages.gnvtg = data;
