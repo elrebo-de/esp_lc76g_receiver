@@ -1,9 +1,8 @@
 /*
  * Example program to use lc76g_receiver functionality with elrebo-de/esp_lc76g_receiver
+ * with 5 Hz refresh rate on an M5STACK CORE2 V1.1
  */
 
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
 #include "esp_log.h"
 #include "bsp/esp-bsp.h"
 

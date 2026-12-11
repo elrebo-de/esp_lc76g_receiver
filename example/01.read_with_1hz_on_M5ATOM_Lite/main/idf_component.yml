@@ -1,0 +1,6 @@
+version: 1.0.3
+dependencies:
+  idf: '>=5.5.0'
+  elrebo-de/esp_lc76g_receiver:
+    version: "1.0.3"
+    override_path: '../../../' # three levels up, pointing to the directory with the component itself
