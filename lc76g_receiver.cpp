@@ -165,10 +165,6 @@ void Lc76gReceiver::initialize() {
     }
     vTaskDelay(100 / portTICK_PERIOD_MS); // delay 10 ms
 
-    // 4. alternative: send PAIR command to set 1Hz update rate
-    //ESP_ERROR_CHECK(gnssUart_->writeString("$PAIR050,1000*12\r\n"));
-    //vTaskDelay(100 / portTICK_PERIOD_MS); // delay 10 ms
-
     initialized_ = true;
 }
 

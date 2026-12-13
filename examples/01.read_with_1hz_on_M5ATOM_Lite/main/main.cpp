@@ -26,7 +26,7 @@ extern "C" void app_main(void)
     lc76gReceiver->setUartBufferSize(2048); // buffer size 2048
     lc76gReceiver->setUartTxPin(26); // GPIO pin to transmit data
     lc76gReceiver->setUartRxPin(32); // GPIO pin to receive data
-    lc76gReceiver->setGnssDataRefreshRate(1000); // refresh data with 1 Hz (every 200ms)
+    lc76gReceiver->setGnssDataRefreshRate(1000); // refresh data with 1 Hz (every second)
     lc76gReceiver->initialize(); // initialize LC76G
 
     // lookup LC76gReceiver data every 10 seconds
